@@ -1,0 +1,76 @@
+let's build a terminal agent coding tool similar to claude code. 
+
+High level requirements: 
+
+* TUI interface with borders, bottom input area and top scrollable history area similar to UX of Claude code 
+
+* Tech stack: node.js typescript 
+
+* Should work with local LLM via llama.cpp HTTP API  (OpenAI format). Single model per session
+
+* File ops, search, replace, refactor 
+
+* Git ops, including PR and code review, git flow 
+
+* web search 
+
+* planning (maintain TODO) 
+
+* autonomously fix bugs 
+
+* shell commands with permission management 
+
+* maintain session logs 
+
+* maintain session memory , ability to filter noise and prepare session summary 
+
+* concise context management, context compression 
+
+* support static code analysis tools , linters, type checkers Ask any clarifying questions you may have. 
+
+* Should seek human confirmations at checkpoints
+
+* Should work well on Windows cmd 
+
+
+
+IMPORTANT: 
+
+coding style: 
+
+- avoid interfaces and classes
+
+- prefer arrow functions
+
+- use single quotes in ts files
+
+- small functions, small modules. Feel free to create additional helper functions and additional modules.
+
+- YAGNI, KISS
+
+- Single responsibility per function and per module
+
+
+
+
+communication style:
+
+- dont send too much text in a response
+
+- dont send several steps in the same response
+
+- dont send changes to multiple files in the same response
+
+- Feel free to ask clarifying questions as many as you want
+
+
+
+
+
+Think of other missing features that are present in Claude code and similar tools 
+
+Think of other possible innovative features that are not present in competitor products
+
+Ask clarifying questions
+
+
