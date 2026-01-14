@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Box, Text, useApp, useInput, useStdout } from 'ink';
 import TextInput from 'ink-text-input';
-import { useChat } from '../llm/chat.js';
-import { Message } from '../llm/client.js';
+import { useChat, DisplayMessage } from '../llm/chat.js';
 
 const calcLineHeight = (text: string, width: number) => {
     if (width <= 0) {
@@ -27,7 +26,7 @@ const getVisibleMessages = (messages: string[], maxLines: number, width: number)
     return result;
 };
 
-const formatMessage = (msg: Message) => {
+const formatMessage = (msg: DisplayMessage) => {
     const prefix = msg.role === 'user' ? 'You' : 'Assistant';
     return `${prefix}: ${msg.content}`;
 };
@@ -35,7 +34,7 @@ const formatMessage = (msg: Message) => {
 export const App = () => {
     const { exit } = useApp();
     const { stdout } = useStdout();
-    const { chatHistory, isLoading, assistantResponse, sendMessage } = useChat();
+    const { displayMessages, isLoading, streamingLines, sendMessage } = useChat();
     const [input, setInput] = useState('');
 
     useInput((_, key) => {
@@ -53,16 +52,16 @@ export const App = () => {
     const terminalWidth = (stdout?.columns ?? 80) - 4;
     const historyMaxLines = terminalHeight - 6;
 
-    const displayMessages = chatHistory.map(formatMessage);
-    if (assistantResponse) {
-        displayMessages.push(`Assistant: ${assistantResponse}`);
+    const formattedMessages = displayMessages.map(formatMessage);
+    if (streamingLines.length > 0) {
+        formattedMessages.push(`Assistant: ${streamingLines.join('\n')}`);
     }
 
-    const welcome = chatHistory.length === 0 && !assistantResponse
+    const welcome = displayMessages.length === 0 && streamingLines.length === 0
         ? ['Welcome to ercode. Type a message below.']
         : [];
 
-    const visibleMessages = getVisibleMessages([...welcome, ...displayMessages], historyMaxLines, terminalWidth);
+    const visibleMessages = getVisibleMessages([...welcome, ...formattedMessages], historyMaxLines, terminalWidth);
 
     return (
         <Box flexDirection="column" width="100%" height="100%">
