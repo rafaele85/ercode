@@ -15,7 +15,13 @@
     "typecheck": "tsc --noEmit",
     "debug": "node --inspect-brk --import tsx src/main.tsx"
   },
-  "keywords": ["ai", "coding-agent", "llm", "terminal", "cli"],
+  "keywords": [
+    "ai",
+    "coding-agent",
+    "llm",
+    "terminal",
+    "cli"
+  ],
   "license": "MIT",
   "engines": {
     "node": ">=20.0.0"
@@ -25,14 +31,17 @@
     "fullscreen-ink": "^0.1.0",
     "ink": "^5.1.0",
     "ink-text-input": "^6.0.0",
+    "marked": "^15.0.12",
+    "marked-terminal": "^7.3.0",
     "react": "^18.3.1"
   },
   "devDependencies": {
+    "@types/marked-terminal": "^6.1.1",
     "@types/node": "^20.11.0",
     "@types/react": "^18.3.18",
-    "eslint": "^8.56.0",
     "@typescript-eslint/eslint-plugin": "^6.21.0",
     "@typescript-eslint/parser": "^6.21.0",
+    "eslint": "^8.56.0",
     "tsx": "^4.7.0",
     "typescript": "^5.3.3"
   }

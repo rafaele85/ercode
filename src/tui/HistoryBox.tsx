@@ -2,6 +2,7 @@ import React from 'react';
 import { Box, Text } from 'ink';
 import { DisplayMessage } from '../llm/chat.js';
 import { getVisibleMessages, formatMessage } from './messageUtils.js';
+import {Markdown} from "./Markdown";
 
 type Props = {
     displayMessages: DisplayMessage[];
@@ -26,7 +27,7 @@ export const HistoryBox = ({ displayMessages, streamingLines, maxLines, width }:
         <Box flexDirection="column" flexGrow={1} borderStyle="single" paddingX={1}>
             <Text bold color="cyan"> ercode </Text>
             {visibleMessages.map((msg, i) => (
-                <Text key={i}>{msg}</Text>
+                <Markdown key={i}>{msg}</Markdown>
             ))}
         </Box>
     );
