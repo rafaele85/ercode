@@ -4,7 +4,15 @@ export const calcLineHeight = (text: string, width: number) => {
     if (width <= 0) {
         return 1;
     }
-    return Math.ceil(text.length / width) || 1;
+
+    const lines = text.split('\n');
+    let totalHeight = 0;
+
+    for (const line of lines) {
+        totalHeight += Math.ceil(line.length / width) || 1;
+    }
+
+    return totalHeight;
 };
 
 export const getVisibleMessages = (messages: string[], maxLines: number, width: number) => {
