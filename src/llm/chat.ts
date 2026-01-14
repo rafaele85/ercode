@@ -1,10 +1,17 @@
 import { useState } from 'react';
 import { streamChat, Message } from './client.js';
+import {buildSystemPrompt} from "../agent/systemPrompt";
 
 export const useChat = () => {
     const [chatHistory, setChatHistory] = useState<Message[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [assistantResponse, setAssistantResponse] = useState('');
+
+    const projectRoot = process.cwd();
+    const systemMessage: Message = {
+        role: 'system',
+        content: buildSystemPrompt(projectRoot)
+    };
 
     const sendMessage = async (content: string) => {
         if (!content.trim() || isLoading) {
@@ -18,8 +25,9 @@ export const useChat = () => {
         setAssistantResponse('');
 
         let fullResponse = '';
+        const messagesWithSystem = [systemMessage, ...newHistory];
 
-        await streamChat(newHistory, (event) => {
+        await streamChat(messagesWithSystem, (event) => {
             if (event.type === 'token') {
                 fullResponse += event.content;
                 setAssistantResponse(fullResponse);
