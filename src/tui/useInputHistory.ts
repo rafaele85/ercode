@@ -1,13 +1,20 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { loadInputHistory, saveInputHistory } from './historyStorage.js';
 
-export const useInputHistory = () => {
+export const useInputHistory = (projectRoot: string) => {
     const [history, setHistory] = useState<string[]>([]);
     const [historyIndex, setHistoryIndex] = useState(-1);
     const [draft, setDraft] = useState('');
 
+    useEffect(() => {
+        setHistory(loadInputHistory(projectRoot));
+    }, [projectRoot]);
+
     const addToHistory = (value: string) => {
         if (value.trim()) {
-            setHistory((prev) => [...prev, value]);
+            const newHistory = [...history, value];
+            setHistory(newHistory);
+            saveInputHistory(projectRoot, newHistory);
         }
         setHistoryIndex(-1);
         setDraft('');

@@ -5,11 +5,13 @@ import { useInputHistory } from './useInputHistory.js';
 import { HistoryBox } from './HistoryBox.js';
 import { InputBox } from './InputBox.js';
 
+const projectRoot = process.cwd();
+
 export const App = () => {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const { displayMessages, isLoading, streamingLines, sendMessage } = useChat();
-    const { addToHistory, navigateUp, navigateDown } = useInputHistory();
+    const { addToHistory, navigateUp, navigateDown } = useInputHistory(projectRoot);
     const [input, setInput] = useState('');
 
     useInput((_, key) => {
