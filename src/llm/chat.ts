@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { streamChat, Message } from './client.js';
+import { Message } from './client.js';
 import { buildSystemPrompt } from '../agent/systemPrompt.js';
 import { handleAssistantResponse } from './handleResponse.js';
-import { LineBuffer, createLineBuffer, appendToBuffer, getDisplayableLines } from '../agent/lineBuffer.js';
+import { handleStream } from './streamHandler.js';
+import { executeTool } from '../tools/executor.js';
 
 export type DisplayMessage = {
     role: 'user' | 'assistant';
@@ -21,6 +22,34 @@ export const useChat = () => {
         content: buildSystemPrompt(projectRoot)
     };
 
+    const addDisplayMessage = (role: 'user' | 'assistant', content: string) => {
+        setDisplayMessages((prev) => [...prev, { role, content }]);
+    };
+
+    const handleComplete = (fullResponse: string, history: Message[]) => {
+        const result = handleAssistantResponse(fullResponse, history);
+        setChatHistory(result.newHistory);
+
+        if (result.toolCall) {
+            if (result.displayText) {
+                addDisplayMessage('assistant', result.displayText);
+            }
+            const toolResult = executeTool(projectRoot, result.toolCall);
+            addDisplayMessage('assistant', toolResult);
+        } else {
+            addDisplayMessage('assistant', result.displayText);
+        }
+
+        setStreamingLines([]);
+        setIsLoading(false);
+    };
+
+    const handleError = (error: string) => {
+        addDisplayMessage('assistant', `Error: ${error}`);
+        setStreamingLines([]);
+        setIsLoading(false);
+    };
+
     const sendMessage = async (content: string) => {
         if (!content.trim() || isLoading) {
             return;
@@ -29,39 +58,16 @@ export const useChat = () => {
         const userMessage: Message = { role: 'user', content };
         const newHistory = [...chatHistory, userMessage];
         setChatHistory(newHistory);
-        setDisplayMessages((prev) => [...prev, { role: 'user', content }]);
+        addDisplayMessage('user', content);
         setIsLoading(true);
         setStreamingLines([]);
 
-        let fullResponse = '';
-        let buffer: LineBuffer = createLineBuffer();
         const messagesWithSystem = [systemMessage, ...newHistory];
 
-        await streamChat(messagesWithSystem, (event) => {
-            if (event.type === 'token') {
-                fullResponse += event.content;
-                buffer = appendToBuffer(buffer, event.content);
-                setStreamingLines(getDisplayableLines(buffer));
-            } else if (event.type === 'done') {
-                const result = handleAssistantResponse(fullResponse, newHistory);
-                setChatHistory(result.newHistory);
-
-                if (result.toolCall) {
-                    if (result.displayText) {
-                        setDisplayMessages((prev) => [...prev, { role: 'assistant', content: result.displayText }]);
-                    }
-                    setDisplayMessages((prev) => [...prev, { role: 'assistant', content: `Error: Tool "${result.toolCall!.name}" not implemented` }]);
-                } else {
-                    setDisplayMessages((prev) => [...prev, { role: 'assistant', content: result.displayText }]);
-                }
-
-                setStreamingLines([]);
-                setIsLoading(false);
-            } else if (event.type === 'error') {
-                setDisplayMessages((prev) => [...prev, { role: 'assistant', content: `Error: ${event.content}` }]);
-                setStreamingLines([]);
-                setIsLoading(false);
-            }
+        await handleStream(messagesWithSystem, {
+            onLines: setStreamingLines,
+            onComplete: (fullResponse) => handleComplete(fullResponse, newHistory),
+            onError: handleError,
         });
     };
 
