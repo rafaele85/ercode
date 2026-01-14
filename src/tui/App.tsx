@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Box, Text, useApp, useInput, useStdout } from 'ink';
 import TextInput from 'ink-text-input';
+import { useChat } from '../llm/chat.js';
+import { Message } from '../llm/client.js';
 
 const calcLineHeight = (text: string, width: number) => {
     if (width <= 0) {
@@ -25,10 +27,15 @@ const getVisibleMessages = (messages: string[], maxLines: number, width: number)
     return result;
 };
 
+const formatMessage = (msg: Message) => {
+    const prefix = msg.role === 'user' ? 'You' : 'Assistant';
+    return `${prefix}: ${msg.content}`;
+};
+
 export const App = () => {
     const { exit } = useApp();
     const { stdout } = useStdout();
-    const [messages, setMessages] = useState<string[]>(['Welcome to ercode. Type a message below.']);
+    const { chatHistory, isLoading, assistantResponse, sendMessage } = useChat();
     const [input, setInput] = useState('');
 
     useInput((_, key) => {
@@ -37,17 +44,25 @@ export const App = () => {
         }
     });
 
-    const handleSubmit = (value: string) => {
-        if (value.trim()) {
-            setMessages((prev) => [...prev, `You: ${value}`]);
-        }
+    const handleSubmit = async (value: string) => {
         setInput('');
+        await sendMessage(value);
     };
 
     const terminalHeight = stdout?.rows ?? 24;
     const terminalWidth = (stdout?.columns ?? 80) - 4;
     const historyMaxLines = terminalHeight - 6;
-    const visibleMessages = getVisibleMessages(messages, historyMaxLines, terminalWidth);
+
+    const displayMessages = chatHistory.map(formatMessage);
+    if (assistantResponse) {
+        displayMessages.push(`Assistant: ${assistantResponse}`);
+    }
+
+    const welcome = chatHistory.length === 0 && !assistantResponse
+        ? ['Welcome to ercode. Type a message below.']
+        : [];
+
+    const visibleMessages = getVisibleMessages([...welcome, ...displayMessages], historyMaxLines, terminalWidth);
 
     return (
         <Box flexDirection="column" width="100%" height="100%">
@@ -60,6 +75,7 @@ export const App = () => {
             <Box borderStyle="single" paddingX={1}>
                 <Text bold color="green">&gt; </Text>
                 <TextInput value={input} onChange={setInput} onSubmit={handleSubmit} />
+                {isLoading && <Text color="yellow"> ...</Text>}
             </Box>
         </Box>
     );

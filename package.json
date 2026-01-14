@@ -12,7 +12,8 @@
     "dev": "tsx src/main.tsx",
     "start": "node dist/main.js",
     "lint": "eslint src --ext .ts,.tsx",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "debug": "node --inspect-brk --import tsx src/main.tsx"
   },
   "keywords": ["ai", "coding-agent", "llm", "terminal", "cli"],
   "license": "MIT",
