@@ -1,18 +1,23 @@
-import { writeFileSync, mkdirSync } from 'fs';
-import { join, isAbsolute, dirname } from 'path';
+import fs from 'fs';
+import path from 'path';
+import { getProjectRoot } from '../config/projectRoot.js';
+import { ToolResult } from './types.js';
 
-export const writeFile = (projectRoot: string, path: string, content: string): string => {
-    const fullPath = isAbsolute(path) ? path : join(projectRoot, path);
+export const writeFile = (filePath: string, content: string): ToolResult => {
+    const projectRoot = getProjectRoot();
+    const fullPath = path.resolve(projectRoot, filePath);
 
     if (!fullPath.startsWith(projectRoot)) {
-        return `Error: Cannot write outside project root`;
+        const error = `Error: Access denied. Path is outside project root.`;
+        return { output: error, summary: `✏️ ${filePath}: ${error}` };
     }
 
     try {
-        mkdirSync(dirname(fullPath), { recursive: true });
-        writeFileSync(fullPath, content, 'utf-8');
-        return `File written: ${path}`;
-    } catch (err) {
-        return `Error writing file: ${err}`;
+        fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+        fs.writeFileSync(fullPath, content, 'utf-8');
+        return { output: 'File written successfully.', summary: `✏️ Wrote ${filePath}` };
+    } catch (error) {
+        const msg = `Error writing file: ${error}`;
+        return { output: msg, summary: `✏️ ${filePath}: ${msg}` };
     }
 };

@@ -41,9 +41,9 @@ const createAgentInstance = (): Agent => {
                         callbacks.onDisplayMessage('assistant', result.displayText);
                     }
                     const toolResult = executeTool(result.toolCall);
-                    callbacks.onDisplayMessage('assistant', toolResult);
+                    callbacks.onDisplayMessage('assistant', toolResult.summary);
 
-                    const toolResultMessage: Message = { role: 'user', content: `Tool result:\n${toolResult}` };
+                    const toolResultMessage: Message = { role: 'user', content: `Tool result:\n${toolResult.output}` };
                     chatHistory = [...chatHistory, toolResultMessage];
 
                     await processResponse(callbacks);
