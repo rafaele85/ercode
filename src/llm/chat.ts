@@ -1,13 +1,10 @@
 import { useState } from 'react';
-import { createAgent } from '../agent/agentService.js';
+import { getAgent } from '../agent/agentService.js';
 
 export type DisplayMessage = {
     role: 'user' | 'assistant';
     content: string;
 };
-
-const projectRoot = process.cwd();
-const agent = createAgent(projectRoot);
 
 export const useChat = () => {
     const [displayMessages, setDisplayMessages] = useState<DisplayMessage[]>([]);
@@ -20,6 +17,7 @@ export const useChat = () => {
         }
 
         setIsLoading(true);
+        const agent = getAgent();
 
         await agent.sendMessage(content, {
             onDisplayMessage: (role, text) => {

@@ -3,6 +3,7 @@ import { buildSystemPrompt } from './systemPrompt.js';
 import { handleAssistantResponse } from '../llm/handleResponse.js';
 import { handleStream } from '../llm/streamHandler.js';
 import { executeTool } from '../tools/executor.js';
+import { getProjectRoot } from '../config/projectRoot.js';
 
 export type AgentCallbacks = {
     onDisplayMessage: (role: 'user' | 'assistant', content: string) => void;
@@ -11,7 +12,14 @@ export type AgentCallbacks = {
     onError: (error: string) => void;
 };
 
-export const createAgent = (projectRoot: string) => {
+type Agent = {
+    sendMessage: (content: string, callbacks: AgentCallbacks) => Promise<void>;
+};
+
+let agent: Agent | null = null;
+
+const createAgentInstance = (): Agent => {
+    const projectRoot = getProjectRoot();
     let chatHistory: Message[] = [];
     const systemMessage: Message = {
         role: 'system',
@@ -32,7 +40,7 @@ export const createAgent = (projectRoot: string) => {
                     if (result.displayText) {
                         callbacks.onDisplayMessage('assistant', result.displayText);
                     }
-                    const toolResult = executeTool(projectRoot, result.toolCall);
+                    const toolResult = executeTool(result.toolCall);
                     callbacks.onDisplayMessage('assistant', toolResult);
 
                     const toolResultMessage: Message = { role: 'user', content: `Tool result:\n${toolResult}` };
@@ -60,4 +68,11 @@ export const createAgent = (projectRoot: string) => {
     };
 
     return { sendMessage };
+};
+
+export const getAgent = (): Agent => {
+    if (!agent) {
+        agent = createAgentInstance();
+    }
+    return agent;
 };

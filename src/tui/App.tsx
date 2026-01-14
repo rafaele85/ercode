@@ -4,14 +4,20 @@ import { useChat } from '../llm/chat.js';
 import { useInputHistory } from './useInputHistory.js';
 import { HistoryBox } from './HistoryBox.js';
 import { InputBox } from './InputBox.js';
+import path from 'path';
+import {getProjectRoot, setProjectRoot} from '../config/projectRoot.js';
 
-const projectRoot = process.cwd();
+const root = process.argv[2]
+    ? path.resolve(process.argv[2])
+    : process.cwd();
+
+setProjectRoot(root);
 
 export const App = () => {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const { displayMessages, isLoading, streamingLines, sendMessage } = useChat();
-    const { addToHistory, navigateUp, navigateDown } = useInputHistory(projectRoot);
+    const { addToHistory, navigateUp, navigateDown } = useInputHistory(getProjectRoot());
     const [input, setInput] = useState('');
 
     useInput((_, key) => {
@@ -34,14 +40,17 @@ export const App = () => {
 
     const terminalHeight = stdout?.rows ?? 24;
     const terminalWidth = (stdout?.columns ?? 80) - 4;
-    const historyMaxLines = terminalHeight - 6;
+    const inputBoxHeight = 3; // border + input line
+    const historyBoxHeight = terminalHeight - inputBoxHeight + 3;
+    const historyMaxLines = historyBoxHeight - 3; // subtract border + title
 
     return (
-        <Box flexDirection="column" width="100%" height="100%">
+        <Box flexDirection="column" width="100%" height={terminalHeight}>
             <HistoryBox
                 displayMessages={displayMessages}
                 streamingLines={streamingLines}
                 maxLines={historyMaxLines}
+                height={historyBoxHeight}
                 width={terminalWidth}
             />
             <InputBox
