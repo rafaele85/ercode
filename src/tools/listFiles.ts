@@ -9,12 +9,12 @@ export const listFiles = (dirPath: string = '.', recursive: boolean = false): To
 
     if (!fullPath.startsWith(projectRoot)) {
         const error = 'Error: Access denied. Path is outside project root.';
-        return { output: error, summary: `📁 ${dirPath}: ${error}` };
+        return { output: error, summary: `[list] ${dirPath}: ${error}` };
     }
 
     if (!fs.existsSync(fullPath)) {
         const error = `Error: Directory not found: ${dirPath}`;
-        return { output: error, summary: `📁 ${error}` };
+        return { output: error, summary: `[list] ${error}` };
     }
 
     try {

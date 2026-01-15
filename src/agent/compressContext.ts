@@ -1,8 +1,8 @@
 import fs from 'fs';
 import path from 'path';
-import { Message } from '../llm/client.js';
+import { Message, streamCompletion } from '../llm/client.js';
 import { listFiles } from '../tools/listFiles.js';
-import { streamCompletion } from '../llm/client.js';
+import {log} from "../utils/logger";
 
 const MAX_MESSAGES = 20;
 const KEEP_RECENT = 4;
@@ -30,6 +30,9 @@ export const compressContext = async (
         return messages;
     }
 
+    log('--- COMPRESSING CONTEXT ---');
+    log(`Messages before: ${messages.length}`);
+
     const oldMessages = messages.slice(0, -KEEP_RECENT);
     const recentMessages = messages.slice(-KEEP_RECENT);
 
@@ -51,6 +54,9 @@ ${compressedContext}`;
     };
 
     const filteredRecent = recentMessages.filter(m => m.role !== 'system');
+
+    log(`Messages after: ${filteredRecent.length + 1}`);
+    log('Summary:', summary);
 
     return [newSystemMessage, ...filteredRecent];
 };

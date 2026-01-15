@@ -9,20 +9,20 @@ export const readFile = (filePath: string): ToolResult => {
 
     if (!fullPath.startsWith(projectRoot)) {
         const error = `Error: Access denied. Path is outside project root.`;
-        return { output: error, summary: `📄 ${filePath}: ${error}` };
+        return { output: error, summary: `[read] ${filePath}: ${error}` };
     }
 
     if (!fs.existsSync(fullPath)) {
         const error = `Error: File not found: ${filePath}`;
-        return { output: error, summary: `📄 ${filePath}: ${error}` };
+        return { output: error, summary: `[read] ${filePath}: ${error}` };
     }
 
     try {
         const content = fs.readFileSync(fullPath, 'utf-8');
         const lines = content.split('\n').length;
-        return { output: content, summary: `📄 Read ${filePath} (${lines} lines)` };
+        return { output: content, summary: `[read] Read ${filePath} (${lines} lines)` };
     } catch (error) {
         const msg = `Error reading file: ${error}`;
-        return { output: msg, summary: `📄 ${filePath}: ${msg}` };
+        return { output: msg, summary: `[read] ${filePath}: ${msg}` };
     }
 };

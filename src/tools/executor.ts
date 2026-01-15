@@ -16,6 +16,6 @@ export const executeTool = (tool: ToolCall): ToolResult => {
             return listFiles(tool.path, tool.recursive);
         default:
             const error = `Error: Unknown tool "${(tool as any).name}"`;
-            return { output: error, summary: `🔧 ${error}` };
+            return { output: error, summary: `[tool] ${error}` };
     }
 };
