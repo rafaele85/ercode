@@ -1,0 +1,5 @@
+## Context from earlier in conversation
+{{summary}}
+
+## Current project state
+{{projectState}}

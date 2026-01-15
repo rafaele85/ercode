@@ -4,6 +4,7 @@ import { handleAssistantResponse } from '../llm/handleResponse.js';
 import { handleStream } from '../llm/streamHandler.js';
 import { executeTool } from '../tools/executor.js';
 import { getProjectRoot } from '../config/projectRoot.js';
+import { shouldCompress, compressContext } from './compressContext.js';
 
 export type AgentCallbacks = {
     onDisplayMessage: (role: 'user' | 'assistant', content: string) => void;
@@ -21,14 +22,23 @@ let agent: Agent | null = null;
 const createAgentInstance = (): Agent => {
     const projectRoot = getProjectRoot();
     let chatHistory: Message[] = [];
+    const systemPromptText = buildSystemPrompt(projectRoot);
     const systemMessage: Message = {
         role: 'system',
-        content: buildSystemPrompt(projectRoot)
+        content: systemPromptText
     };
 
     const processResponse = async (callbacks: AgentCallbacks) => {
         callbacks.onStreamingLines([]);
-        const messagesWithSystem = [systemMessage, ...chatHistory];
+
+        // Compress if needed
+        if (shouldCompress(chatHistory)) {
+            chatHistory = await compressContext(chatHistory, systemPromptText);
+        }
+
+        const messagesWithSystem = chatHistory[0]?.role === 'system'
+            ? chatHistory
+            : [systemMessage, ...chatHistory];
 
         await handleStream(messagesWithSystem, {
             onLines: callbacks.onStreamingLines,

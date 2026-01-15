@@ -74,3 +74,24 @@ export const streamChat = async (
         onEvent({ type: 'error', content: String(err) });
     }
 };
+
+
+export const streamCompletion = async (
+    messages: Message[],
+    onToken: (token: string) => void
+): Promise<string> => {
+    return new Promise<string>((resolve, reject) => {
+        let result = '';
+
+        streamChat(messages, (event) => {
+            if (event.type === 'token') {
+                result += event.content;
+                onToken(event.content);
+            } else if (event.type === 'done') {
+                resolve(result);
+            } else if (event.type === 'error') {
+                reject(new Error(event.content));
+            }
+        });
+    });
+};

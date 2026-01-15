@@ -1,0 +1,30 @@
+Summarize this coding assistant conversation into a concise context summary.
+
+Include:
+- Original user request (one line)
+- Key decisions made and why
+- What has been completed
+- What is still pending (if anything)
+
+Exclude:
+- Raw file contents
+- Individual tool calls
+- Success/error messages
+- Step-by-step narration
+
+Format:
+## Task
+(one line description)
+
+## Decisions
+- decision 1
+- decision 2
+
+## Completed
+- [x] thing 1
+- [x] thing 2
+
+## Pending
+- [ ] thing 1 (if any)
+
+Be concise. Max 15 lines total.
