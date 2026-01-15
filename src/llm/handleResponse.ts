@@ -1,5 +1,6 @@
 import { Message } from './client.js';
-import { parseToolCall, ToolCall } from '../agent/toolParser.js';
+import { parseToolCall } from '../agent/toolParser.js';
+import { ToolCall } from '../tools/types.js';
 import { stripToolXml } from '../agent/stripToolXml.js';
 
 export type ResponseResult = {

@@ -1,16 +1,21 @@
-import { ToolCall } from '../agent/toolParser.js';
+import { ToolCall, ToolResult } from './types.js';
 import { writeFile } from './writeFile.js';
 import { readFile } from './readFile.js';
-import { ToolResult } from './types.js';
+import { shell } from './shell.js';
+import { listFiles } from './listFiles.js';
 
 export const executeTool = (tool: ToolCall): ToolResult => {
     switch (tool.name) {
         case 'read_file':
-            return readFile(tool.params.path);
+            return readFile(tool.path);
         case 'write_file':
-            return writeFile(tool.params.path, tool.params.content);
+            return writeFile(tool.path, tool.content);
+        case 'shell':
+            return shell(tool.command);
+        case 'list_files':
+            return listFiles(tool.path, tool.recursive);
         default:
-            const error = `Error: Unknown tool "${tool.name}"`;
+            const error = `Error: Unknown tool "${(tool as any).name}"`;
             return { output: error, summary: `🔧 ${error}` };
     }
 };
