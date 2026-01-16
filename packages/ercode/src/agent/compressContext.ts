@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { Message, streamCompletion } from '../llm/client.js';
 import { listFiles } from '../tools/listFiles.js';
-import {log} from "../utils/logger";
+import {log} from "../utils/logger.js";
 
 const MAX_MESSAGES = 50;
 const KEEP_RECENT = 4;

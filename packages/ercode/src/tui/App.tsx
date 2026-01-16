@@ -7,9 +7,13 @@ import { InputBox } from './InputBox.js';
 import path from 'path';
 import {getProjectRoot, setProjectRoot} from '../config/projectRoot.js';
 
+const npmRoot = process.env.INIT_CWD || process.cwd();
+
 const root = process.argv[2]
-    ? path.resolve(process.argv[2])
-    : process.cwd();
+    ? path.resolve(npmRoot, process.argv[2])
+    : npmRoot;
+
+setProjectRoot(root);
 
 setProjectRoot(root);
 
@@ -21,7 +25,7 @@ export const App = () => {
     const [input, setInput] = useState('');
 
     useInput((_, key) => {
-        if (key.ctrl && key.name === 'c') {
+        if (key.ctrl && (key as unknown as {name: string}).name === 'c') {
             exit();
         }
         if (key.upArrow) {
@@ -50,7 +54,6 @@ export const App = () => {
                 displayMessages={displayMessages}
                 streamingLines={streamingLines}
                 maxLines={historyMaxLines}
-                height={historyBoxHeight}
                 width={terminalWidth}
             />
             <InputBox
