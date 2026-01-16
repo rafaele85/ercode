@@ -20,10 +20,10 @@ export const listFiles = (dirPath: string = '.', recursive: boolean = false): To
     try {
         const entries = listDir(fullPath, projectRoot, recursive);
         const output = entries.join('\n');
-        return { output, summary: `📁 Listed ${dirPath || '.'} (${entries.length} items)` };
+        return { output, summary: `□ Listed ${dirPath || '.'} (${entries.length} items)` };
     } catch (error) {
         const msg = `Error listing directory: ${error}`;
-        return { output: msg, summary: `📁 ${msg}` };
+        return { output: msg, summary: `[list] ${msg}` };
     }
 };
 

@@ -13,12 +13,12 @@ export const shell = (command: string): ToolResult => {
             maxBuffer: 1024 * 1024,
         });
         const result = output || '(no output)';
-        return { output: result, summary: `[shell] ${command}` };
+        return { output: result, summary: `■ [shell] ${command}` };
     } catch (error: any) {
         if (error.stdout || error.stderr) {
             const output = `Exit code ${error.status}\n${error.stdout || ''}${error.stderr || ''}`;
-            return { output, summary: `[shell] ${command} (exit ${error.status})` };
+            return { output, summary: `■ [shell] ${command} (exit ${error.status})` };
         }
-        return { output: error.message, summary: `[shell] ${command}: error` };
+        return { output: error.message, summary: `■ [shell] ${command}: error` };
     }
 };
