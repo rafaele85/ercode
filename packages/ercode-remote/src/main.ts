@@ -1,4 +1,5 @@
 import Fastify from 'fastify';
+import { registerReadFile } from './tools/readFile.js';
 
 const fastify = Fastify({ logger: true });
 
@@ -21,6 +22,8 @@ fastify.addHook('preHandler', async (request, reply) => {
 fastify.get('/health', async () => {
     return { status: 'ok' };
 });
+
+registerReadFile(fastify);
 
 const port = parseInt(process.env.REMOTE_PORT || '10001');
 
