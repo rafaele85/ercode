@@ -1,7 +1,6 @@
 import fs from 'fs';
 import path from 'path';
 import { FastifyInstance } from 'fastify';
-import '../types.js';
 
 type ReadFileBody = {
     path: string;
@@ -32,4 +31,6 @@ export const registerReadFile = (fastify: FastifyInstance) => {
             return { output: msg, summary: `○ ${filePath}: ${msg}` };
         }
     });
+
+    console.log('Registered tool ' + '/tools/read_file');
 };

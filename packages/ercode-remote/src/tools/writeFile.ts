@@ -27,4 +27,6 @@ export const registerWriteFile = (fastify: FastifyInstance) => {
             return { output: msg, summary: `● ${filePath}: ${msg}` };
         }
     });
+
+    console.log('Registered tool ' + '/tools/write_file');
 };

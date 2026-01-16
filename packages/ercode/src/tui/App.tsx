@@ -4,18 +4,13 @@ import { useChat } from '../llm/chat.js';
 import { useInputHistory } from './useInputHistory.js';
 import { HistoryBox } from './HistoryBox.js';
 import { InputBox } from './InputBox.js';
-import path from 'path';
 import {getProjectRoot, setProjectRoot} from '../config/projectRoot.js';
+import {setRemoteUrl} from "../config/remote";
+import {parseArgs} from "../config/arg";
 
-const npmRoot = process.env.INIT_CWD || process.cwd();
-
-const root = process.argv[2]
-    ? path.resolve(npmRoot, process.argv[2])
-    : npmRoot;
-
-setProjectRoot(root);
-
-setProjectRoot(root);
+const { projectRoot, remoteUrl } = parseArgs();
+setProjectRoot(projectRoot);
+setRemoteUrl(remoteUrl);
 
 export const App = () => {
     const { exit } = useApp();

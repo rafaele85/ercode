@@ -40,4 +40,6 @@ export const registerShell = (fastify: FastifyInstance) => {
             });
         });
     });
+
+    console.log('Registered tool ' + '/tools/shell');
 };

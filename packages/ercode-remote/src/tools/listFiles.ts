@@ -1,7 +1,6 @@
 import fs from 'fs';
 import path from 'path';
 import { FastifyInstance } from 'fastify';
-import './types.js';
 
 type ListFilesBody = {
     path?: string;
@@ -57,4 +56,6 @@ export const registerListFiles = (fastify: FastifyInstance) => {
             return { output: msg, summary: `□ ${msg}` };
         }
     });
+
+    console.log('Registered tool ' + '/tools/list_files');
 };
