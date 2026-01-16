@@ -1,6 +1,7 @@
 import React from 'react';
 import { Box, Text } from 'ink';
 import TextInput from 'ink-text-input';
+import Spinner from 'ink-spinner';
 
 type Props = {
     value: string;
@@ -12,9 +13,17 @@ type Props = {
 export const InputBox = ({ value, onChange, onSubmit, isLoading }: Props) => {
     return (
         <Box borderStyle="single" paddingX={1}>
-            <Text bold color="green">&gt; </Text>
-            <TextInput value={value} onChange={onChange} onSubmit={onSubmit} />
-            {isLoading && <Text color="yellow"> ...</Text>}
+            {isLoading ? (
+                <Text>
+                    <Spinner type="pipe" />
+                    Thinking...
+                </Text>
+            ) : (
+                <Box>
+                    <Text bold color="green">&gt; </Text>
+                    <TextInput value={value} onChange={onChange} onSubmit={onSubmit} />
+                </Box>
+            )}
         </Box>
     );
 };
