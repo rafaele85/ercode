@@ -1,24 +1,43 @@
-import { execSync } from 'child_process';
+import { spawn } from 'child_process';
 import { getProjectRoot } from '../config/projectRoot.js';
 import { ToolResult } from './types.js';
 
-export const shell = (command: string): ToolResult => {
-    const projectRoot = getProjectRoot();
 
-    try {
-        const output = execSync(command, {
-            cwd: projectRoot,
-            encoding: 'utf-8',
-            timeout: 30000,
-            maxBuffer: 1024 * 1024,
+export const shell = (
+    command: string,
+    onChunk?: (chunk: string) => void
+): Promise<ToolResult> => {
+    const projectRoot = getProjectRoot();
+    const proc = spawn(command, {
+        cwd: projectRoot,
+        shell: true,
+    });
+
+    return new Promise((resolve) => {
+        let output = '';
+
+        proc.stdout.on('data', (data) => {
+            const chunk = data.toString();
+            output += chunk;
+            onChunk?.(chunk);
         });
-        const result = output || '(no output)';
-        return { output: result, summary: `■ [shell] ${command}` };
-    } catch (error: any) {
-        if (error.stdout || error.stderr) {
-            const output = `Exit code ${error.status}\n${error.stdout || ''}${error.stderr || ''}`;
-            return { output, summary: `■ [shell] ${command} (exit ${error.status})` };
-        }
-        return { output: error.message, summary: `■ [shell] ${command}: error` };
-    }
+
+        proc.stderr.on('data', (data) => {
+            const chunk = data.toString();
+            output += chunk;
+            onChunk?.(chunk);
+        });
+
+        proc.on('error', (err) => {
+            resolve({ output: err.message, summary: `■ ${command}: error` });
+        });
+
+        proc.on('close', (code) => {
+            if (code === 0) {
+                resolve({ output: output || '(no output)', summary: `■ ${command}` });
+            } else {
+                resolve({ output, summary: `■ ${command} (exit ${code})` });
+            }
+        });
+    });
 };

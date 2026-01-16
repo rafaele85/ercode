@@ -31,7 +31,6 @@ const createAgentInstance = (): Agent => {
     const processResponse = async (callbacks: AgentCallbacks) => {
         callbacks.onStreamingLines([]);
 
-        // Compress if needed
         if (shouldCompress(chatHistory)) {
             chatHistory = await compressContext(chatHistory, systemPromptText);
         }
@@ -50,7 +49,17 @@ const createAgentInstance = (): Agent => {
                     if (result.displayText) {
                         callbacks.onDisplayMessage('assistant', result.displayText);
                     }
-                    const toolResult = executeTool(result.toolCall);
+
+                    // Stream shell output chunks
+                    let toolOutput: string[] = [];
+                    const toolResult = await executeTool(result.toolCall, {
+                        onChunk: (chunk) => {
+                            toolOutput.push(chunk);
+                            callbacks.onStreamingLines([...toolOutput]);
+                        }
+                    });
+
+                    callbacks.onStreamingLines([]);
                     callbacks.onDisplayMessage('assistant', toolResult.summary);
 
                     const toolResultMessage: Message = { role: 'user', content: `Tool result:\n${toolResult.output}` };

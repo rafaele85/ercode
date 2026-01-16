@@ -3,6 +3,10 @@ export type ToolResult = {
     summary: string;
 };
 
+export type StreamingToolResult = {
+    execute: (onChunk: (chunk: string) => void) => Promise<ToolResult>;
+};
+
 export type ReadFileTool = {
     name: 'read_file';
     path: string;
