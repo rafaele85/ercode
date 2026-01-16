@@ -2,6 +2,22 @@ import Fastify from 'fastify';
 
 const fastify = Fastify({ logger: true });
 
+fastify.decorateRequest('projectRoot', '');
+
+fastify.addHook('preHandler', async (request, reply) => {
+    if (request.url === '/health') {
+        return;
+    }
+
+    const root = request.headers['x-project-root'];
+    if (!root || typeof root !== 'string') {
+        reply.code(400).send({ error: 'Missing X-Project-Root header' });
+        return;
+    }
+
+    request.projectRoot = root;
+});
+
 fastify.get('/health', async () => {
     return { status: 'ok' };
 });
