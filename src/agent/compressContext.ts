@@ -4,7 +4,7 @@ import { Message, streamCompletion } from '../llm/client.js';
 import { listFiles } from '../tools/listFiles.js';
 import {log} from "../utils/logger";
 
-const MAX_MESSAGES = 20;
+const MAX_MESSAGES = 50;
 const KEEP_RECENT = 4;
 
 const loadPrompt = (name: string, vars: Record<string, string> = {}): string => {
