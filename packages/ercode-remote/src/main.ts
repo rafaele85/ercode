@@ -3,6 +3,7 @@ import './types.js';
 import { registerReadFile } from './tools/readFile.js';
 import { registerWriteFile } from './tools/writeFile.js';
 import { registerListFiles } from './tools/listFiles.js';
+import { registerShell } from './tools/shell.js';
 
 const fastify = Fastify({ logger: true });
 
@@ -29,6 +30,7 @@ fastify.get('/health', async () => {
 registerReadFile(fastify);
 registerWriteFile(fastify);
 registerListFiles(fastify);
+registerShell(fastify);
 
 const port = parseInt(process.env.REMOTE_PORT || '10001');
 
